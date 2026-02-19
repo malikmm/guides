@@ -1,0 +1,33 @@
+version: "3.8"
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: elasticsearch
+    environment:
+      - node.name=es01
+      - cluster.name=es-docker-cluster
+      - discovery.type=single-node
+      - ELASTIC_PASSWORD=ChangeMeElasticPwd!     # required
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false    # <-- disable HTTP TLS for local dev
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"    # HTTP now
+      - "9300:9300"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=elastic2
+      - ELASTICSEARCH_PASSWORD=ChangeMeElasticPwd!
+      - ELASTICSEARCH_SERVICEACCOUNTTOKEN=MY_TOKEN
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+volumes:
+  es_data:

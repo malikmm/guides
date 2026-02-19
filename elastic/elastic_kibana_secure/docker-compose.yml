@@ -1,0 +1,63 @@
+version: "3.8"
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.9
+    container_name: es-secure
+    environment:
+      - node.name=es01
+      - cluster.name=es-secure-cluster
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+      # SECURITY (enabled)
+      - xpack.security.enabled=true
+      - xpack.security.transport.ssl.enabled=true
+      - xpack.security.http.ssl.enabled=true
+      # point to the mounted certs:
+      - xpack.security.http.ssl.keystore.path=/usr/share/elasticsearch/config/certs/elastic-certificates.p12
+      - xpack.security.transport.ssl.keystore.path=/usr/share/elasticsearch/config/certs/elastic-certificates.p12
+      # Node will use the PKCS#12 bundle we generate with elasticsearch-certutil
+      # Optional: set built-in user password (better: set via secrets in prod)
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+      - ./certs:/usr/share/elasticsearch/config/certs:ro
+      - ./esconfig/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    healthcheck:
+      test: ["CMD-SHELL","curl -sSf --cacert ./certs/ca/ca.crt https://localhost:9200/ || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.9
+    container_name: kibana-secure
+    environment:
+      - SERVER_NAME=kibana.local
+      - ELASTICSEARCH_HOSTS=https://elasticsearch:9200
+      # Kibana will authenticate with the built-in kibana_system account after enrollment.
+      # If you prefer to set credentials instead of enrollment, you can use:
+      # - ELASTICSEARCH_USERNAME=kibana_system
+      # - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
+      # Make Kibana trust the CA used by Elasticsearch:
+      - ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES=/usr/share/kibana/config/certs/ca/ca.crt
+      # Optional: public url if you proxy outside
+      #- SERVER_PUBLICBASEURL=https://kibana.example.com
+    volumes:
+      - ./certs/ca:/usr/share/kibana/config/certs/ca:ro
+      - ./kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+volumes:
+  esdata:

@@ -1,0 +1,17 @@
+{
+  "entities": [
+    {
+      "entityType": "PERSON",
+      "masterEntityUrn": "urn:entity:person:123456789",
+      "forenames": ["John"],
+      "surname": "Smith",
+      "dateOfBirth": "1985-04-12"
+    },
+    {
+      "entityType": "ORGANISATION",
+      "masterEntityUrn": "urn:entity:organisation:11223344",
+      "name": "Example Trading Limited",
+      "companyHouseNumber": "09876543"
+    }
+  ]
+}

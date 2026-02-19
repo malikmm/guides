@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spring Boot & Lombok Logging — Quick Guide</title>
+  <meta name="description" content="Clear, web-ready guide explaining how logging works in Spring Boot and how Lombok's @Slf4j interacts with it. Includes troubleshooting and copy/paste examples.">
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--muted:#94a3b8;--accent:#06b6d4;--text:#e6eef6}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;line-height:1.6;margin:0;background:linear-gradient(180deg,#071024 0%,#071827 100%);color:var(--text)}
+    .wrap{max-width:900px;margin:48px auto;padding:28px;background:rgba(255,255,255,0.03);border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    h1{font-size:1.6rem;margin:0 0 8px}
+    p.lead{color:var(--muted);margin-top:0}
+    pre{background:#020617;padding:14px;border-radius:8px;overflow:auto;font-family:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:0.95rem}
+    code{background:rgba(255,255,255,0.02);padding:.15rem .3rem;border-radius:4px}
+    ul{margin:0 0 1rem 1.2rem}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(3,105,161,0.12);color:var(--accent);font-weight:600;font-size:.85rem}
+    .muted{color:var(--muted)}
+    .section{margin-top:18px}
+    footer{margin-top:30px;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="badge">Spring Boot + Lombok</div>
+        <h1>Logging: what Spring Boot provides and what Lombok does (and doesn’t)</h1>
+      </div>
+      <p class="lead">A concise, web-ready guide you can drop into documentation or a wiki. Includes quick checks, common pitfalls and ready-to-copy examples.</p>
+    </header>
+
+    <section class="section">
+      <h2>1. The short version</h2>
+      <p>Spring Boot <strong>includes logging by default</strong> (Logback via <code>spring-boot-starter-logging</code>). Lombok's logger annotations (e.g. <code>@Slf4j</code>) only <em>generate</em> a logger field — they don't configure or enable logging on their own.</p>
+    </section>
+
+    <section class="section">
+      <h2>2. What Spring Boot provides</h2>
+      <ul>
+        <li>Logback through <code>spring-boot-starter-logging</code>.</li>
+        <li>Console output out of the box.</li>
+        <li>Default levels: typically <code>INFO</code> for your app and <code>WARN</code> for many framework packages.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>3. What Lombok does</h2>
+      <p>Lombok's logging annotations create a static logger field for you. Example:</p>
+      <pre><code>import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@SpringBootApplication
+public class DemoApplication {
+    public static void main(String[] args) {
+        log.info("Application started");
+        SpringApplication.run(DemoApplication.class, args);
+    }
+}
+</code></pre>
+      <p class="muted">Note: if annotation processing is disabled, Lombok will not generate the field.</p>
+    </section>
+
+    <section class="section">
+      <h2>4. Common reasons you don’t see logs</h2>
+      <ul>
+        <li><strong>Logging level</strong> too high (e.g. using <code>log.info</code> but root level is <code>WARN</code>).</li>
+        <li><strong>Starter excluded</strong> — you removed or excluded <code>spring-boot-starter-logging</code>.</li>
+        <li><strong>Lombok annotation processing</strong> disabled in your IDE/build.</li>
+        <li><strong>No logger calls</strong> — Lombok only creates the logger; you must call it (e.g. <code>log.info(...)</code>).</li>
+      </ul>
+
+      <p>Example <code>application.properties</code> to ensure visibility:</p>
+      <pre><code>logging.level.root=INFO
+logging.level.com.yourcompany=DEBUG</code></pre>
+    </section>
+
+    <section class="section">
+      <h2>5. Sanity-check snippet</h2>
+      <p>Drop this into your app to test logging quickly:</p>
+      <pre><code>import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.PostConstruct;
+
+@Slf4j
+@Component
+public class LogTest {
+
+    @PostConstruct
+    public void test() {
+        log.info("✅ Logging works");
+    }
+}
+</code></pre>
+
+    </section>
+
+    <section class="section">
+      <h2>6. Troubleshooting checklist</h2>
+      <ol>
+        <li>Confirm <code>spring-boot-starter-logging</code> is on the classpath (not excluded).</li>
+        <li>Confirm Lombok annotation processing is enabled (IDE/build).</li>
+        <li>Check <code>application.properties</code> or <code>application.yml</code> for logging levels.</li>
+        <li>Search for other logging frameworks on the classpath (Log4j2, JUL bridges) that may change behavior.</li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2>7. TL;DR</h2>
+      <p>Spring Boot sets up logging for you. Lombok only generates a logger field — you still need to call it and ensure your logging configuration (levels, starters) allow the output to appear.</p>
+    </section>
+
+    <footer>
+      <p class="muted">Created for quick publishing — edit the title and snippets as needed. Want a Markdown or PDF version? Say the word.</p>
+    </footer>
+  </main>
+</body>
+</html>

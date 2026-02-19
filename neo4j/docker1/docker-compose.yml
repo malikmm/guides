@@ -1,0 +1,22 @@
+version: "3.8"
+services:
+  neo4j:
+    image: neo4j:2025.11.2-community
+    container_name: neo4j
+    environment:
+      # Set initial user/password; for production use secrets instead
+      - NEO4J_AUTH=neo4j/testpassword
+      # Example: run specific DB as default
+      - NEO4J_dbms_active__database=neo4j
+      # Increase memory in prod as needed via NEO4J_dbms_memory_* settings
+    ports:
+      - "7474:7474"   # HTTP
+      - "7687:7687"   # BOLT
+    volumes:
+      - neo4j_data:/data
+      # - ./import:/var/lib/neo4j/import:ro
+      - ./.local/neo4j/data:/var/lib/neo4j/data
+    # restart: unless-stopped
+
+volumes:
+  neo4j_data:

@@ -1,0 +1,36 @@
+openapi: 3.0.1
+info:
+  title: User API
+  version: 1.0.0
+  license:
+    name: n/a
+servers:
+  - url: http://localhost:8084/openapidemo/
+paths:
+  /users/{id}:
+    get:
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string

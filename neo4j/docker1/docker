@@ -1,0 +1,13 @@
+# Dockerfile
+FROM neo4j:2025.11.2-community
+
+# Optional: copy initial import CSVs or custom conf into the image
+# COPY import/ /var/lib/neo4j/import/
+# COPY conf/neo4j.conf /var/lib/neo4j/conf/neo4j.conf
+
+# (Example) set file ownership and permissions if you add files
+USER root
+RUN chown -R neo4j:neo4j /var/lib/neo4j
+USER neo4j
+
+# Keep entrypoint/default behavior of the official image

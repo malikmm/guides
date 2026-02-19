@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  db:
+    #container_name: c_postgres_16
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: docker
+      POSTGRES_DB: world
+    ports:
+      - "5433:5432"
+    volumes:
+     # - "./world.sql:/docker-entrypoint-initdb.d/1.sql"
+      - ./pg_data:/var/lib/postgresql/data2
+      
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: m.malik@cgi.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    ports:
+      - "5051:80"
